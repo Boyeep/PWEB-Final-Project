@@ -7,7 +7,7 @@ Boy Steven Benaya Aritonang | NRP 5025251154
 
 GudangKu membantu pengelola gudang mencatat barang, mengelompokkan kategori, menyimpan informasi pemasok, serta memantau stok masuk dan keluar. Dasbor merangkum keadaan inventaris serta jumlah transaksi selama tujuh hari terakhir.
 
-[Aplikasi GudangKu](https://gudangku.boysteven.com/) · [Artikel proyek](https://gudangku.boysteven.com/blog/) · [Versi Blogger](docs/blogspot.html) · [Video demo](docs/Demo_GudangKu_5025251154_VoiceOver.mp4)
+[Aplikasi GudangKu](https://gudangku.boysteven.com/) · [Video demo](docs/Demo_GudangKu_5025251154_VoiceOver.mp4)
 
 ## Checklist UAS
 
