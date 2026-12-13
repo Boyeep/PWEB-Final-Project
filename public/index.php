@@ -39,12 +39,19 @@ try {
                 $error = 'Terlalu banyak percobaan. Tunggu lima menit lalu coba kembali.';
                 http_response_code(429);
             } else {
-                $account = filter_var($email, FILTER_VALIDATE_EMAIL)
-                    ? query(db(), 'SELECT id, name, email, password_hash FROM users WHERE email = ?', [$email])->fetch()
-                    : false;
+                $account = false;
+                if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $db = db();
+                    $account = query($db, 'SELECT id, name, email, password_hash FROM users WHERE email = ?', [$email])->fetch();
+                }
                 $hash = $account['password_hash'] ?? '$2y$10$bsaEw2yh.SKD.xpWst/Sveaf6zkoXNf8BWDr.kHNqFUSkYGKn98k6';
                 $valid = is_string($password) && strlen($password) <= 256 && password_verify($password, $hash);
                 if ($account && $valid) {
+                    if (strlen($password) <= 72 && !str_contains($password, "\0") && password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+                        query($db, 'UPDATE users SET password_hash = ? WHERE id = ? AND BINARY password_hash = ?', [
+                            password_hash($password, PASSWORD_DEFAULT), $account['id'], $hash,
+                        ]);
+                    }
                     session_regenerate_id(true);
                     unset($account['password_hash']);
                     $_SESSION = ['csrf' => bin2hex(random_bytes(32)), 'user' => $account, 'expires' => time() + 28800];

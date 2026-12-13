@@ -40,6 +40,8 @@ Bootstrap, ikon, dan tipografi tersedia di paket sehingga aplikasi dapat dipakai
 
 Akun di atas tersedia setelah impor awal SQL terbaru. Jika GudangKu dijalankan dengan basis data yang sudah ada, masuk dengan akun yang tersimpan di basis data tersebut. Instalasi VPS menggunakan kata sandi admin tersendiri.
 
+Login menggunakan `password_verify()`. Jika parameter hash lama perlu diperbarui, aplikasi menyimpan hash baru dengan `password_hash()` setelah kredensial terverifikasi.
+
 ## Penggunaan
 
 1. Masuk untuk melihat dasbor. Klik **Perlu perhatian** untuk membuka daftar barang yang menipis atau habis.
