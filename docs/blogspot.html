@@ -1,0 +1,136 @@
+<style>
+.gudangku-article {
+    color: #192923;
+    font: 16px/1.75 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.gudangku-article h1,
+.gudangku-article h2 {
+    color: #192923;
+    line-height: 1.13;
+    letter-spacing: -.035em;
+}
+
+.gudangku-article h1 {
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    margin: 0 0 18px;
+}
+
+.gudangku-article h2 {
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    margin: 36px 0 10px;
+}
+
+.gudangku-article a {
+    color: #175c45;
+    font-weight: 650;
+    text-underline-offset: .2em;
+}
+
+.gudangku-article figure {
+    margin: 20px 0;
+}
+
+.gudangku-article img {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    border: 1px solid #dce3dc;
+    border-radius: 8px;
+}
+
+.gudangku-article figcaption,
+.gudangku-article caption {
+    color: #52615a;
+    font-size: .9rem;
+    text-align: left;
+}
+
+.gudangku-article figcaption {
+    margin-top: 8px;
+}
+
+.gudangku-article table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 18px 0;
+}
+
+.gudangku-article caption {
+    padding-bottom: 6px;
+}
+
+.gudangku-article th,
+.gudangku-article td {
+    border-bottom: 1px solid #dce3dc;
+    padding: .55rem .65rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.gudangku-article thead th {
+    background: #e6efe9;
+}
+
+.gudangku-article code {
+    font: .9em/1.5 Consolas, monospace;
+}
+</style>
+<article class="gudangku-article" lang="id">
+    <h1>Membangun GudangKu untuk UAS Pemrograman Web</h1>
+    <p>Saya membuat <strong>GudangKu</strong> untuk topik Inventory Management pada UAS Pemrograman Web. Aplikasi ini membantu pengelola gudang mencatat barang, kategori, pemasok, serta barang yang masuk dan keluar. Saya mengumpulkan proyek ini atas nama <strong>SayaAslinyaTigaOrang</strong>.</p>
+    <p><a href="https://gudangku.boysteven.com/">Buka aplikasi GudangKu</a> · <a href="https://www.figma.com/design/sYqSOxhjggtkv6nZiCnc49?node-id=2-65">Lihat desain UI di Figma</a></p>
+    <figure>
+        <img src="https://gudangku.boysteven.com/assets/blog/dasbor.webp" width="1440" height="924" alt="Dasbor GudangKu menampilkan ringkasan barang, kategori, pemasok, dan kondisi stok" decoding="async">
+        <figcaption>Dasbor merangkum inventaris dan menyoroti barang yang habis atau mencapai batas minimum.</figcaption>
+    </figure>
+
+    <h2>Merancang alur penggunaan</h2>
+    <p>Saya membuat empat rancangan di Figma untuk halaman masuk, dasbor, data barang, dan formulir catat mutasi. Setelah masuk, pengelola dapat membuka daftar barang dari dasbor, mencari nama atau SKU, lalu memasukkan mutasi barang yang dipilih. Saya menggunakan Bootstrap 5 untuk komponen antarmuka dan CSS untuk menyesuaikan tata letak pada desktop dan ponsel.</p>
+    <figure>
+        <img src="https://gudangku.boysteven.com/assets/blog/figma.webp" width="1240" height="804" alt="Empat rancangan GudangKu di Figma untuk masuk, dasbor, data barang, dan catat mutasi" loading="lazy" decoding="async">
+        <figcaption>Rancangan Figma menggunakan komponen bersama untuk tombol, isian, dan baris tabel.</figcaption>
+    </figure>
+
+    <h2>Mendesain lima tabel MySQL</h2>
+    <p>Saya memakai kunci asing untuk memastikan setiap barang menunjuk kategori dan pemasok yang valid. Setiap mutasi juga mencatat siapa yang mengirim transaksi dan berapa saldo setelahnya.</p>
+    <table>
+        <caption>Tabel basis data GudangKu</caption>
+        <thead><tr><th scope="col">Tabel</th><th scope="col">Data yang disimpan</th></tr></thead>
+        <tbody>
+            <tr><th scope="row"><code>users</code></th><td>Nama, email unik, dan hash kata sandi pengelola.</td></tr>
+            <tr><th scope="row"><code>categories</code></th><td>Nama kategori unik dan deskripsi.</td></tr>
+            <tr><th scope="row"><code>suppliers</code></th><td>Nama pemasok unik dan informasi kontak.</td></tr>
+            <tr><th scope="row"><code>items</code></th><td>SKU unik, kategori, pemasok, satuan, stok, batas minimum, dan lokasi rak.</td></tr>
+            <tr><th scope="row"><code>stock_movements</code></th><td>Barang, pengelola, jenis mutasi, jumlah, saldo setelah transaksi, catatan, dan waktu.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Menghubungkan antarmuka, PHP, dan MySQL</h2>
+    <p>Browser menampilkan halaman HTML dan mengirim perubahan dari formulir. <code>public/index.php</code> memilih rute dan memeriksa sesi. PHP memvalidasi data di server, lalu <code>app/inventory.php</code> mengakses MySQL dengan PDO dan prepared statement. Hasilnya ditampilkan melalui templat di <code>views/</code>.</p>
+    <p>Saat login, aplikasi memakai <code>password_verify()</code> untuk mencocokkan kata sandi dengan hash yang dibuat menggunakan <code>password_hash()</code>. Operasi yang mengubah data juga memerlukan token CSRF.</p>
+
+    <h2>Mencari dan memperbarui barang</h2>
+    <p>Pengelola dapat menambah, melihat, mengedit, dan menghapus barang. Pencarian mendukung nama, SKU, dan lokasi rak. Filter kategori dan kondisi stok membantu mempersempit hasil. Jika barang sudah memiliki riwayat mutasi, MySQL menahan penghapusan untuk menjaga rujukan transaksi.</p>
+    <figure>
+        <img src="https://gudangku.boysteven.com/assets/blog/cari-barang.webp" width="1440" height="960" alt="Hasil pencarian DEMO-001 yang menampilkan Buku Catatan A5" loading="lazy" decoding="async">
+        <figcaption>Pencarian SKU menemukan barang contoh Buku Catatan A5 dan membuka akses ke detailnya.</figcaption>
+    </figure>
+
+    <h2>Menjaga saldo dan riwayat tetap konsisten</h2>
+    <p>Barang baru dimulai dengan saldo nol. Saat mencatat mutasi, PHP mengunci baris barang dengan <code>SELECT ... FOR UPDATE</code> agar dua permintaan tidak menghitung saldo dari nilai awal yang sama. Jika jumlah barang keluar melebihi saldo, aplikasi menolak transaksi. Jika valid, saldo baru dan riwayat disimpan dalam satu transaksi. Kunci unik <code>request_key</code> mencegah pencatatan ganda saat formulir dikirim ulang.</p>
+    <figure>
+        <img src="https://gudangku.boysteven.com/assets/blog/mutasi.webp" width="1440" height="960" alt="Riwayat mutasi stok GudangKu yang menampilkan barang, jumlah, dan saldo hasil transaksi" loading="lazy" decoding="async">
+        <figcaption>Riwayat menyimpan perubahan stok beserta saldo setelah setiap mutasi.</figcaption>
+    </figure>
+
+    <h2>Pengujian dan deployment</h2>
+    <p>Saya menguji login dan logout, CRUD, pencarian, validasi formulir, stok keluar berlebih, serta pengiriman mutasi berulang. Saya juga memeriksa dasbor dan daftar barang pada layar 375, 640, dan 768 piksel. GudangKu berjalan di VPS Ubuntu melalui Docker, dengan PHP dan MySQL di layanan terpisah serta Caddy yang menangani HTTPS.</p>
+    <ul>
+        <li>Desain UI Figma mencakup empat layar utama.</li>
+        <li>Desain tabel mendokumentasikan kolom, kunci, dan relasi.</li>
+        <li>Arsitektur aplikasi menunjukkan alur browser, PHP, dan MySQL.</li>
+    </ul>
+</article>
